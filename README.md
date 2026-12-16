@@ -3,7 +3,7 @@
 Everything a Mautic plugin converting a first name to its vocative needs, except the language itself. It is not a plugin,
 install one of these instead:
 - [Polish vocative](https://github.com/granam/mautic-polish-vocative)
-- [Czech vocative](https://github.com/granam/mautic-czech-vocative), which does not use this core yet
+- [Czech vocative](https://github.com/granam/mautic-czech-vocative), which uses this core since version 5.1
 
 # A new language
 Each language is a plugin in its own repository, start from a copy of the Polish one.

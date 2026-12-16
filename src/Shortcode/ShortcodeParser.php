@@ -25,6 +25,7 @@ class ShortcodeParser
         if (\stripos($text, 'vocative') === false) {
             return [];
         }
+        $text = \mb_scrub($text, 'UTF-8'); // a single invalid character would stop the search, and so the whole sending
         $matchCount = \preg_match_all(self::SHORTCODE, $text, $matches, \PREG_SET_ORDER | \PREG_UNMATCHED_AS_NULL);
         if ($matchCount === false) {
             throw new \RuntimeException('Can not search for vocative shortcodes: ' . \preg_last_error_msg());

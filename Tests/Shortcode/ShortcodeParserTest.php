@@ -101,9 +101,9 @@ class ShortcodeParserTest extends TestCase
     /**
      * @test
      */
-    public function Text_which_can_not_be_searched_is_not_silently_skipped(): void
+    public function Invalid_character_does_not_matter_out_of_shortcode(): void
     {
-        $this->expectException(\RuntimeException::class);
-        (new ShortcodeParser())->findShortcodes("[Karel|vocative] \xFF");
+        $shortcodes = (new ShortcodeParser())->findShortcodes("\xC5 [Jana\xFF|vocative] [Karel|vocative] \xFF");
+        self::assertContainsEquals(new Shortcode('[Karel|vocative]', 'Karel', '', null, null, null), $shortcodes);
     }
 }
