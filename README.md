@@ -15,6 +15,13 @@ installed from a zip has no Composer dependencies.
 another version of the core.
 5. Fill `e2e/expected.php` and run `make ci`.
 
+# Versions
+- The major version of a plugin is the oldest major version of Mautic it supports, the same in every language: 5 is for
+Mautic 5.2 and newer. So the first version of a new language is for example 5.0.0.
+- It is raised only in all the plugins together, so a breaking change waits for that.
+- Minor and patch versions of each plugin are its own.
+- The core has its own versions, nobody installs it and every plugin contains a copy.
+
 # What the plugins share
 More plugins in one Mautic do not know each other's classes, yet they have to agree which of them answers for a shortcode.
 **Do not change this without a new major version of every plugin**:
