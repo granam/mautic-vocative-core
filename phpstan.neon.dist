@@ -1,0 +1,13 @@
+parameters:
+    level: 8
+    treatPhpDocTypesAsCertain: false
+    phpVersion:
+        min: 80200
+        max: 80500
+    paths:
+        - src
+    ignoreErrors:
+        - # generic only in newer Symfony
+            identifier: missingType.generics
+            path: src/Language/LanguageResolver.php
+            reportUnmatched: false

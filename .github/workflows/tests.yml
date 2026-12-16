@@ -1,0 +1,16 @@
+name: Tests
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    name: make ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [test-all, phpstan-all]
+    steps:
+      - uses: actions/checkout@v7
+      - run: make ${{ matrix.target }}

@@ -1,0 +1,34 @@
+# Throwaway Mautic with the plugin mounted, for `make e2e`; no host ports, the test talks to it inside the network.
+name: ${PROJECT:?name of the Docker Compose project}
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: mautic
+      MYSQL_DATABASE: mautic
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--password=mautic"]
+      interval: 3s
+      retries: 40
+
+  mailpit:
+    image: axllent/mailpit:latest
+
+  mautic:
+    image: ${MAUTIC_IMAGE:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MAUTIC_DB_HOST: db
+      MAUTIC_DB_USER: root
+      MAUTIC_DB_PASSWORD: mautic
+      MAUTIC_DB_DATABASE: mautic
+    volumes:
+      - ./php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
+      - ${PLUGIN_SOURCE:?path of the plugin directory to install}:/plugin:ro
+      - ${SECOND_PLUGIN_SOURCE:?path of the built SecondVocativeBundle}:/second-plugin:ro
+      - ${EXPECTATIONS:?path of the e2e directory of the plugin}:/expectations:ro
+      - ./BatchMailBundle:/var/www/html/docroot/plugins/BatchMailBundle:ro
+      - ./:/e2e:ro
