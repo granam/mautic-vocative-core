@@ -2,8 +2,13 @@
 
 Everything a Mautic plugin converting a first name to its vocative needs, except the language itself. It is not a plugin,
 install one of these instead:
-- [Polish vocative](https://github.com/granam/mautic-polish-vocative)
 - [Czech vocative](https://github.com/granam/mautic-czech-vocative), which uses this core since version 5.1
+- [Greek vocative](https://github.com/granam/mautic-greek-vocative)
+- [Latvian vocative](https://github.com/granam/mautic-latvian-vocative)
+- [Lithuanian vocative](https://github.com/granam/mautic-lithuanian-vocative)
+- [Polish vocative](https://github.com/granam/mautic-polish-vocative)
+- [Serbian vocative](https://github.com/granam/mautic-serbian-vocative)
+- [Ukrainian vocative](https://github.com/granam/mautic-ukrainian-vocative)
 
 # A new language
 Each language is a plugin in its own repository, start from a copy of the Polish one.
@@ -37,6 +42,13 @@ plugin of that language. A language without a plugin belongs to the main one, wh
 plugin replaces the shortcode by `{vocative=<hash>}`. Until the plugin of that language comes, the value of that token is the
 shortcode with the name and the language filled in
 - the setting is in the form `vocativeconfig` of the configuration, so there is only one for all the plugins
+
+# Translations
+`Translations` has the texts of the *Vocative* tab of the configuration in every language of
+[Mautic's language packs](https://language-packs.mautic.com/manifest.json), and in Latvian as `lv_LV`, which has no pack
+and so shows only in a Mautic with its own Latvian translation. Except Czech, English and Polish they are machine
+translations, with the words Mautic's own packs use for a plugin and for the default language. A correction is welcome,
+as an issue or a pull request. It needs a new version of every plugin, as the plugin loaded last wins.
 
 # Development
 You need only Docker, git and `make`. `make ci` runs unit tests and PHPStan on the lowest and highest supported versions.

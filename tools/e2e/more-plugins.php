@@ -62,11 +62,41 @@ function readForm(string $html, string $formName): array
     return $values;
 }
 
-if ($mode === 'setting') {
+function logIn(): void
+{
+    global $mautic;
+    // a session of another mode would skip the login form and keep the locale it had
+    if (is_file('/tmp/e2e-cookies')) {
+        unlink('/tmp/e2e-cookies');
+    }
     $login = requestPage("$mautic/s/login");
-    preg_match('~name="_csrf_token"[^>]*value="([^"]+)"~', $login, $matches);
-    requestPage("$mautic/s/login_check", ['_username' => 'admin', '_password' => 'Maut1cR0cks!', '_csrf_token' => $matches[1] ?? '']);
-    $configUrl = "$mautic/s/config/edit?tab=vocativeconfig";
+    if (preg_match('~name="_csrf_token"[^>]*value="([^"]+)"~', $login, $matches) !== 1) {
+        fwrite(STDERR, "FAIL no login form: " . substr(strip_tags($login), 0, 300) . "\n");
+        exit(1);
+    }
+    requestPage("$mautic/s/login_check", ['_username' => 'admin', '_password' => 'Maut1cR0cks!', '_csrf_token' => $matches[1]]);
+}
+
+$configUrl = "$mautic/s/config/edit?tab=vocativeconfig";
+if ($mode === 'locale') {
+    logIn();
+    $page = requestPage($configUrl);
+    $file = "/plugin/Translations/{$expected['locale']}/messages.ini";
+    $translations = is_file($file) ? parse_ini_file($file) : false;
+    $keys = ['mautic.config.tab.vocativeconfig', 'mautic.vocative.main_language', 'mautic.vocative.main_language.default'];
+    foreach ([...$keys, 'mautic.vocative.main_language.tooltip'] as $key) {
+        if (!isset($translations[$key])) {
+            $failed = true;
+            fwrite(STDERR, "FAIL $file has no $key\n");
+            continue;
+        }
+        // Mautic's form theme writes the tooltip raw
+        $text = in_array($key, $keys, true) ? htmlspecialchars($translations[$key]) : $translations[$key];
+        check("configuration in {$expected['locale']}, $key", $page, $text);
+    }
+}
+if ($mode === 'setting') {
+    logIn();
     $page = requestPage($configUrl);
     check('configuration', $page, 'config[vocativeconfig][vocative_main_language]');
     $form = readForm($page, 'config');
