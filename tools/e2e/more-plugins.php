@@ -7,10 +7,12 @@ require __DIR__ . '/functions.php';
 [, $mode] = $argv;
 $own = $expected['language'];
 $second = 'eo'; // SecondVocativeBundle
+$fallbackLanguage = $own === 'cs' || $own < $second ? $own : $second;
 $mainLanguage = [
-    'fallback' => $own === 'cs' || $own < $second ? $own : $second,
+    'fallback' => $fallbackLanguage,
     'locale' => $own,
-    'setting' => $second,
+    // the setting runs on an English Mautic, so it has to choose what the fallback would not
+    'setting' => $fallbackLanguage === $own ? $second : $own,
 ][$mode];
 
 function requestPage(string $url, ?array $post = null): string
@@ -68,7 +70,7 @@ if ($mode === 'setting') {
     $page = requestPage($configUrl);
     check('configuration', $page, 'config[vocativeconfig][vocative_main_language]');
     $form = readForm($page, 'config');
-    $form['config']['vocativeconfig']['vocative_main_language'] = $second;
+    $form['config']['vocativeconfig']['vocative_main_language'] = $mainLanguage;
     // Mautic older than 7.3 saves all tabs at once, and these required fields are empty after an installation.
     $requiredColumns = ['leadconfig' => ['contact_columns' => ['id']], 'companyconfig' => ['company_columns' => ['id']]];
     foreach ($requiredColumns as $tab => $columns) {
@@ -85,7 +87,7 @@ if ($mode === 'setting') {
         fwrite(STDERR, 'FAIL configuration was not saved: ' . implode(' ', array_slice($errors[0], 0, 3)) . "\n");
     }
     $saved = readForm(requestPage($configUrl), 'config')['config']['vocativeconfig']['vocative_main_language'] ?? 'nothing';
-    check('configuration, saved main language', $saved, $second);
+    check('configuration, saved main language', $saved, $mainLanguage);
 }
 
 $name = $expected['male'];
