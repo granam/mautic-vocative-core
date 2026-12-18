@@ -69,6 +69,9 @@ clear_cache
 "${in_mautic[@]}" touch /tmp/e2e-locale
 clear_cache
 "${in_mautic[@]}" php /e2e/more-plugins.php locale || status=1
+# Mautic refuses to save the configuration with a site language it has no pack for, Latvian one
+"${in_mautic[@]}" rm /tmp/e2e-locale
+clear_cache
 "${in_mautic[@]}" php /e2e/more-plugins.php setting || status=1
 if [ -n "${KEEP_RUNNING:-}" ]; then
     trap - EXIT
