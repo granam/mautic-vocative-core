@@ -52,6 +52,10 @@ class ShortcodeParserTest extends TestCase
                 '{contactfield=preferred_locale}',
             ],
             ['[Karel|vocative(language)]', 'Karel', '', 'language'],
+            ['[Karel [VIP]|vocative]', 'Karel [VIP]'],
+            ['[[VIP] Karel|vocative(a)]', '[VIP] Karel', '', 'a'],
+            ['[[First Name] [Last Name]|vocative]', '[First Name] [Last Name]'],
+            ['%5BKarel [VIP]|vocative%5D', 'Karel [VIP]'],
         ];
     }
 
@@ -62,6 +66,22 @@ class ShortcodeParserTest extends TestCase
     {
         $shortcodes = (new ShortcodeParser())->findShortcodes('?ids%5B0%5D=%5BKarel|vocative%5D');
         self::assertEquals([new Shortcode('%5BKarel|vocative%5D', 'Karel', '', null, null, null)], $shortcodes);
+    }
+
+    /**
+     * @test
+     * @dataProvider provideTextBeforeShortcode
+     */
+    public function Bracket_before_shortcode_is_left_out(string $text): void
+    {
+        $shortcodes = (new ShortcodeParser())->findShortcodes("$text [Karel|vocative]");
+        self::assertEquals([new Shortcode('[Karel|vocative]', 'Karel', '', null, null, null)], $shortcodes);
+    }
+
+    /** @return array<array{string}> */
+    public static function provideTextBeforeShortcode(): array
+    {
+        return [['['], ['[1]'], ['see [1] and [2'], ['[if mso]> <![endif]'], ['[a [b] c]'], ['[a [b] ['], ['[ [1] ']];
     }
 
     /**
@@ -95,6 +115,9 @@ class ShortcodeParserTest extends TestCase
             'embedded image' => ['[' . \str_repeat('a', 3000000) . ' vocative'],
             'a lot of pipes' => ['[' . \str_repeat('|a ', 100000)],
             'a lot of brackets' => [\str_repeat('[ %5B ', 20000)],
+            'a lot of notes' => ['[' . \str_repeat('[a] ', 100000)],
+            'a lot of notes not closed' => [\str_repeat('[a [b] ', 50000)],
+            'a long note not closed' => ['[a [' . \str_repeat('b', 3000000)],
         ];
     }
 

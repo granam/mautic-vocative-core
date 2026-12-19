@@ -7,6 +7,7 @@ require __DIR__ . '/functions.php';
 $vocatives = [
     $expected['male'] => $expected['maleVocative'],
     $expected['female'] => $expected['femaleVocative'],
+    "{$expected['male']} [VIP]" => $expected['maleVocative'],
 ];
 $shortcode = '[{contactfield=firstname}|vocative]';
 $fixed = "[{$expected['female']}|vocative]";
@@ -15,15 +16,15 @@ $recipients = sendSegmentEmail(
     array_map(fn (string $name): array => ['firstname' => $name], array_combine(array_keys($vocatives), array_keys($vocatives))),
     [
         'subject' => "Hi $shortcode!",
-        'customHtml' => "<html><body><p>Dear $shortcode, plain {contactfield=firstname}, fixed $fixed.</p><p>Subject: {subject}</p></body></html>",
+        'customHtml' => "<html><body><p>Dear $shortcode, plain {contactfield=firstname}, fixed $fixed, bold [<strong>{contactfield=firstname}</strong>|vocative].</p><p>Subject: {subject}</p></body></html>",
         'plainText' => "Text for $shortcode.",
     ]
 );
 foreach ($vocatives as $name => $vocative) {
     $message = readEmail($recipients[$name]);
-    check("batch for $name, batch size", $message['X-Batch-Size'], '2');
+    check("batch for $name, batch size", $message['X-Batch-Size'], (string)count($vocatives));
     check("batch for $name, subject", $message['Subject'], "Hi $vocative!");
-    check("batch for $name, body", $message['HTML'], "Dear $vocative, plain $name, fixed {$expected['femaleVocative']}.");
+    check("batch for $name, body", $message['HTML'], "Dear $vocative, plain $name, fixed {$expected['femaleVocative']}, bold <strong>$vocative</strong>.");
     check("batch for $name, subject repeated in the body", $message['HTML'], "Subject: Hi $vocative!");
     check("batch for $name, plain text", $message['Text'], "Text for $vocative.");
 }

@@ -19,6 +19,7 @@ function sendEmail(array $contact, string $recipient, string $subject, string $h
         'emailType' => 'template',
         'isPublished' => true,
     ])['email'];
+    check('HTML stored by Mautic', $email['customHtml'], $html);
     $alreadyReceived = request('GET', "$mailpit/api/v1/messages", null, false)['total'];
     request('POST', "$mautic/api/emails/{$email['id']}/contact/{$contact['id']}/send");
 
@@ -86,6 +87,33 @@ check('body, male alias', $html, "alias {$expected['maleAlias']},");
 check('body, fixed name', $html, "fixed {$expected['femaleVocative']}.");
 check('body, subject repeated', $html, "Subject: Hi {$expected['maleVocative']}!");
 check('body has no unprocessed shortcode', strpos($html, '|vocative') === false ? 'clean' : $html, 'clean');
+
+$name = "{$expected['male']} [VIP]";
+$contact = request('POST', "$mautic/api/contacts/new", ['firstname' => $name, 'email' => "note.$recipient"])['contact'];
+check('name with a note stored by Mautic', $contact['fields']['all']['firstname'], $name);
+$message = sendEmail(
+    $contact,
+    "note.$recipient",
+    'Hi [{contactfield=firstname}|vocative]!',
+    'Dear [<em>{contactfield=firstname}</em>|vocative], alias'
+    . " [<strong>{contactfield=firstname}</strong>|vocative({$expected['aliases']})],"
+    . " other alias [<em>{$expected['female']}</em>|vocative(wrong!,right!)]."
+);
+check('subject, name with a note', $message['Subject'], "Hi {$expected['maleVocative']}!");
+$html = html_entity_decode($message['HTML'], ENT_QUOTES, 'UTF-8');
+check('body, tags in shortcodes', $html, "Dear <em>{$expected['maleVocative']}</em>, alias {$expected['maleAlias']}, other alias right!.");
+check('body, tags are not encoded', $message['HTML'], 'Dear <em>');
+$plainText = preg_replace('~\s+~', ' ', $message['Text']); // Mautic wraps lines
+check('plain text, tags in shortcodes', $plainText, "Dear _{$expected['maleVocative']}_, alias {$expected['maleAlias']}, other alias right!.");
+
+$contact = request('POST', "$mautic/api/contacts/new", ['email' => "nameless.$recipient"])['contact'];
+$message = sendEmail(
+    $contact,
+    "nameless.$recipient",
+    'No name',
+    "Hi [<strong>{contactfield=firstname}</strong>|vocative({$expected['aliases']})]!"
+);
+check('body, tags without a name', $message['HTML'], "Hi {$expected['emptyAlias']}!");
 
 // An anonymous visitor has no first name, so the third alias is used.
 request('POST', "$mautic/api/dynamiccontents/new", [
